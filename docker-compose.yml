@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: oss-sandbox-db
+    environment:
+      POSTGRES_DB: osssandbox
+      POSTGRES_USER: sandbox
+      POSTGRES_PASSWORD: sandbox123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandbox -d osssandbox"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: oss-sandbox-backend
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://sandbox:sandbox123@postgres:5432/osssandbox
+      JWT_SECRET: dev-secret-change-in-production
+      PORT: 3001
+      NODE_ENV: production
+      VNC_BASE_PORT: 6080
+      VNC_PASSWORD: sandbox
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  front:
+    build: ./front
+    container_name: oss-sandbox-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      NEXT_PUBLIC_VNC_BASE_URL: http://localhost
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
