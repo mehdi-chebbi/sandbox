@@ -13,6 +13,7 @@ import {
   Download,
   Package,
   Rocket,
+  Maximize,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { getMe, getMyInstance, createInstance, destroyInstance, subscribePullProgress } from '@/lib/api';
@@ -31,6 +32,14 @@ export default function DashboardPage() {
   const [pullStatus, setPullStatus] = useState<PullStatus | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const sseCleanupRef = useRef<(() => void) | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const handleFullscreen = () => {
+    if (!iframeRef.current) return;
+    if (iframeRef.current.requestFullscreen) {
+      iframeRef.current.requestFullscreen();
+    }
+  };
 
   const fetchInstance = useCallback(async () => {
     try {
@@ -127,7 +136,7 @@ export default function DashboardPage() {
   }
 
   const vncUrl = instance
-    ? `http://localhost:${instance.port}/vnc.html?autoconnect=true&resize=scale`
+    ? `https://localhost:${instance.port}/`
     : '';
 
   // Determine the launch phase for the UI
@@ -160,20 +169,20 @@ export default function DashboardPage() {
               Launch Your Linux Desktop
             </h1>
             <p className="mb-12 max-w-xl text-lg text-[#4a4a68]">
-              Get a full LXDE desktop environment with 1 CPU and 1GB RAM
+              Get a full XFCE desktop environment with 2 CPUs and 2GB RAM
             </p>
 
             <div className="mb-12 grid w-full max-w-3xl grid-cols-1 gap-6 sm:grid-cols-3">
               <FeatureCard
                 icon={<Monitor className="h-6 w-6" />}
-                title="Linux LXDE"
-                description="Lightweight desktop environment"
+                title="Ubuntu XFCE"
+                description="Modern desktop environment"
                 color="text-primary"
                 bg="bg-primary/10"
               />
               <FeatureCard
                 icon={<Cpu className="h-6 w-6" />}
-                title="1 CPU / 1GB RAM"
+                title="2 CPUs / 2GB RAM"
                 description="Enough for browsing, coding, and more"
                 color="text-primary"
                 bg="bg-primary/10"
@@ -335,8 +344,18 @@ export default function DashboardPage() {
 
             {/* VNC viewer */}
             <div>
-              <h2 className="mb-2 text-lg font-semibold text-[#1a1a2e]">Desktop Environment</h2>
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-[#1a1a2e]">Desktop Environment</h2>
+                <button
+                  onClick={handleFullscreen}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-sm font-medium text-[#4a4a68] transition-all duration-200 hover:bg-gray-50 hover:text-[#1a1a2e]"
+                >
+                  <Maximize className="h-4 w-4" />
+                  Fullscreen
+                </button>
+              </div>
               <iframe
+                ref={iframeRef}
                 src={vncUrl}
                 className="w-full rounded-lg border border-[#e2e8f0]"
                 style={{ height: 'calc(100vh - 260px)' }}
