@@ -223,6 +223,7 @@ export class DockerService extends EventEmitter {
       Env: [
         `VNC_PW=${config.vncPassword}`,
         `KASM_SVC_NO_AUTH=1`,
+        `VNCOPTIONS=-PreferBandwidth -DynamicQualityMin=4 -DynamicQualityMax=7 -DLP_ClipDelay=0 -sslOnly 0 -disableBasicAuth -SecurityTypes None`,
       ],
       ExposedPorts: {
         '6901/tcp': {},

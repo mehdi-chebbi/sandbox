@@ -136,7 +136,7 @@ export default function DashboardPage() {
   }
 
   const vncUrl = instance
-    ? `https://localhost:${instance.port}/`
+    ? `http://localhost:${instance.port}/`
     : '';
 
   // Determine the launch phase for the UI
