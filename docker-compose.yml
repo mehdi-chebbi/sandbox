@@ -28,6 +28,7 @@ services:
       NODE_ENV: production
       VNC_BASE_PORT: 6080
       VNC_PASSWORD: sandbox
+      SHARED_FOLDER: C:/Users/mehdi/Downloads/workspace-ce25b10a-59b7-4773-8766-ff652ac83818 (1)/project/tiffs
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     depends_on:

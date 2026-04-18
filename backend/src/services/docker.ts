@@ -2,7 +2,7 @@ import Docker from 'dockerode';
 import { EventEmitter } from 'events';
 import { config } from '../config';
 
-const DOCKER_IMAGE = 'kasmweb/ubuntu-jammy-desktop:1.18.0';
+const DOCKER_IMAGE = 'mehdino123/sandbox5';
 
 // ── Pull progress types ────────────────────────────────────
 
@@ -236,6 +236,7 @@ export class DockerService extends EventEmitter {
           '6901/tcp': [{ HostPort: String(port) }],
         },
         AutoRemove: false,
+        ...(config.sharedFolder ? { Binds: [`${config.sharedFolder}:/home/kasm-user/shared:ro`] } : {}),
       },
     });
 

@@ -9,6 +9,7 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   vncBasePort: parseInt(process.env.VNC_BASE_PORT || '6080', 10),
   vncPassword: process.env.VNC_PASSWORD || 'sandbox',
+  sharedFolder: process.env.SHARED_FOLDER || '',
 };
 
 // Validate required config at startup
