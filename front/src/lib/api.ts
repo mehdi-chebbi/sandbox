@@ -17,6 +17,7 @@ export interface AuthResponse {
 export interface Instance {
   id: number;
   containerId: string;
+  host: string | null;
   port: number;
   status: 'running' | 'destroyed';
   createdAt: string;
@@ -31,6 +32,7 @@ export interface AdminInstance extends Instance {
   userEmail: string;
   cpuPercent: number;
   memoryUsage: number;
+  host: string | null;
 }
 
 export interface AdminStats {

@@ -7,9 +7,12 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL || '',
   jwtSecret: process.env.JWT_SECRET || '',
   nodeEnv: process.env.NODE_ENV || 'development',
-  vncBasePort: parseInt(process.env.VNC_BASE_PORT || '6080', 10),
   vncPassword: process.env.VNC_PASSWORD || 'sandbox',
-  sharedFolder: process.env.SHARED_FOLDER || '',
+
+  // Kubernetes config
+  k8sNamespace: process.env.K8S_NAMESPACE || 'oss-sandbox',
+  k8sPvcSize: process.env.K8S_PVC_SIZE || '5Gi',
+  k8sStorageClass: process.env.K8S_STORAGE_CLASS || '',  // Empty = cluster default
 };
 
 // Validate required config at startup

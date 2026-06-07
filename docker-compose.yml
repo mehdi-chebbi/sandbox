@@ -26,11 +26,13 @@ services:
       JWT_SECRET: dev-secret-change-in-production
       PORT: 3001
       NODE_ENV: production
-      VNC_BASE_PORT: 6080
       VNC_PASSWORD: sandbox
-      SHARED_FOLDER: C:/Users/mehdi/Downloads/workspace-ce25b10a-59b7-4773-8766-ff652ac83818 (1)/project/tiffs
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      K8S_NAMESPACE: oss-sandbox
+      K8S_PVC_SIZE: 5Gi
+      K8S_STORAGE_CLASS: ""
+    # NOTE: When running inside a K8s cluster, the backend uses in-cluster
+    # ServiceAccount auth. For local dev with docker-compose, mount a kubeconfig:
+    #   - ~/.kube/config:/home/node/.kube/config:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,7 +44,6 @@ services:
       - "3000:3000"
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:3001
-      NEXT_PUBLIC_VNC_BASE_URL: http://localhost
     depends_on:
       - backend
 

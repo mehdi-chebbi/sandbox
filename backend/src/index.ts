@@ -6,7 +6,7 @@ import { runMigrations } from './db/schema';
 import authRouter from './routes/auth';
 import instanceRouter from './routes/instances';
 import adminRouter from './routes/admin';
-import { dockerService } from './services/docker';
+import { getOrchestrator } from './services';
 
 const app = express();
 
@@ -43,9 +43,10 @@ async function start(): Promise<void> {
       console.log(`🚀 OSS Sandbox backend running on port ${config.port}`);
     });
 
-    // Pre-pull the sandbox image in the background (non-blocking)
-    console.log('🔄 Pre-fetching sandbox image in background (may take a few minutes on first run)...');
-    dockerService.ensureImage().catch((err: Error) => {
+    // Pre-pull/check the sandbox image in the background (non-blocking)
+    const orchestrator = getOrchestrator();
+    console.log('🔄 Pre-fetching/checking sandbox image in background...');
+    orchestrator.ensureImage().catch((err: Error) => {
       console.warn('⚠️ Background image pre-fetch failed (will retry on first launch):', err.message);
     });
   } catch (error) {

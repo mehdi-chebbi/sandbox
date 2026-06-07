@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sandbox-backend
+  namespace: oss-sandbox
+  labels:
+    app: oss-sandbox
+    app.kubernetes.io/name: sandbox-backend
+    app.kubernetes.io/component: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sandbox-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sandbox-backend
+        app.kubernetes.io/component: backend
+    spec:
+      serviceAccountName: sandbox-controller
+      # Wait for Postgres to be ready before starting the backend
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - "until pg_isready -h postgres.oss-sandbox.svc.cluster.local -U sandbox -d osssandbox; do echo 'Waiting for Postgres...'; sleep 2; done"
+      containers:
+        - name: backend
+          image: oss-sandbox/backend:latest  # Replace with your registry
+          ports:
+            - containerPort: 3001
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: sandbox-backend-config
+            - secretRef:
+                name: sandbox-backend-secret
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3001
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3001
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      restartPolicy: Always

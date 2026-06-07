@@ -20,7 +20,7 @@ export default function Navbar({ user }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 h-16 border-b border-[#e2e8f0] bg-white shadow-sm">
+    <header className="sticky top-0 z-50 h-16 border-b border-gray-200 bg-white shadow-sm">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4">
         {/* Brand */}
         <Link href="/dashboard" className="flex items-center gap-2 transition-opacity hover:opacity-80">
@@ -32,7 +32,7 @@ export default function Navbar({ user }: NavbarProps) {
         <div className="flex items-center gap-4">
           {user ? (
             <>
-              <span className="hidden text-sm text-[#4a4a68] sm:inline">
+              <span className="hidden text-sm text-gray-500 sm:inline">
                 {user.email}
               </span>
               {user.role === 'admin' && (
@@ -46,7 +46,7 @@ export default function Navbar({ user }: NavbarProps) {
               )}
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-sm font-medium text-[#4a4a68] transition-all duration-200 hover:border-red-300 hover:text-red-500"
+                className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-500 transition-all duration-200 hover:border-red-300 hover:text-red-500"
               >
                 <LogOut className="h-4 w-4" />
                 <span className="hidden sm:inline">Logout</span>
@@ -56,7 +56,7 @@ export default function Navbar({ user }: NavbarProps) {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#4a4a68] transition-all duration-200 hover:text-primary"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-500 transition-all duration-200 hover:text-primary"
               >
                 Login
               </Link>

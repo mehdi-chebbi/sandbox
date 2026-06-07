@@ -1,0 +1,36 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sandbox-controller
+  namespace: oss-sandbox
+  labels:
+    app: oss-sandbox
+    app.kubernetes.io/name: sandbox-controller
+    app.kubernetes.io/component: controller
+rules:
+  # ── Pods ──────────────────────────────────────────────────
+  # Required for: creating sandbox pods, checking status, waiting for ready,
+  # reading container statuses (image pull progress), deleting instances
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+
+  # ── Services ──────────────────────────────────────────────
+  # Required for: creating LoadBalancer services per sandbox,
+  # reading external IP from status, deleting instances
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "create", "delete"]
+
+  # ── PersistentVolumeClaims ────────────────────────────────
+  # Required for: creating PVCs for /home/kasm-user persistence,
+  # reusing existing PVCs on restart, deleting PVCs on instance destroy
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims"]
+    verbs: ["get", "list", "create", "delete"]
+
+  # ── Pod Metrics (metrics.k8s.io) ─────────────────────────
+  # Required for: reading CPU/memory usage for dashboard stats
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]

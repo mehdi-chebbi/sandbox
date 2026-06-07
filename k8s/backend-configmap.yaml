@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sandbox-backend-config
+  namespace: oss-sandbox
+  labels:
+    app: oss-sandbox
+    app.kubernetes.io/name: sandbox-backend
+    app.kubernetes.io/component: backend
+data:
+  NODE_ENV: "production"
+  PORT: "3001"
+  K8S_NAMESPACE: "oss-sandbox"
+  K8S_PVC_SIZE: "5Gi"
+  # K8S_STORAGE_CLASS: ""  # Uncomment to override cluster default

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oss-sandbox
+  labels:
+    app: oss-sandbox
+    app.kubernetes.io/name: oss-sandbox
+    app.kubernetes.io/part-of: oss-sandbox-platform

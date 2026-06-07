@@ -3,7 +3,7 @@ import { eq, and, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { users, instances } from '../db/schema';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth';
-import { dockerService } from '../services/docker';
+import { getOrchestrator } from '../services';
 
 const router = Router();
 
@@ -47,7 +47,7 @@ router.get('/users', async (req: Request, res: Response): Promise<void> => {
   }
 });
 
-// ── GET /instances — List all instances with Docker stats ─────
+// ── GET /instances — List all instances with container stats ─────
 
 router.get('/instances', async (req: Request, res: Response): Promise<void> => {
   const _req = req as AuthenticatedRequest;
@@ -58,6 +58,7 @@ router.get('/instances', async (req: Request, res: Response): Promise<void> => {
         userEmail: users.email,
         userId: users.id,
         containerId: instances.containerId,
+        host: instances.host,
         port: instances.port,
         status: instances.status,
         createdAt: instances.createdAt,
@@ -73,7 +74,7 @@ router.get('/instances', async (req: Request, res: Response): Promise<void> => {
 
         if (inst.status === 'running' && inst.containerId) {
           try {
-            const stats = await dockerService.getContainerStats(inst.containerId);
+            const stats = await getOrchestrator().getContainerStats(inst.containerId);
             cpuPercent = stats.cpuPercent;
             memoryUsage = stats.memoryUsage;
           } catch {
@@ -85,6 +86,7 @@ router.get('/instances', async (req: Request, res: Response): Promise<void> => {
           id: inst.id,
           userEmail: inst.userEmail,
           containerId: inst.containerId,
+          host: inst.host,
           port: inst.port,
           status: inst.status,
           createdAt: inst.createdAt,
@@ -134,7 +136,7 @@ router.get('/stats', async (req: Request, res: Response): Promise<void> => {
       runningInstances.map(async (inst) => {
         if (!inst.containerId) return;
         try {
-          const stats = await dockerService.getContainerStats(inst.containerId);
+          const stats = await getOrchestrator().getContainerStats(inst.containerId);
           totalCpuPercent += stats.cpuPercent;
           totalMemoryUsage += stats.memoryUsage;
         } catch {

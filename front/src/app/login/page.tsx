@@ -41,14 +41,14 @@ export default function LoginPage() {
               <Monitor className="h-8 w-8 text-primary" />
               <span className="text-2xl font-bold text-primary">OSS Sandbox</span>
             </div>
-            <p className="text-[#4a4a68]">Sign in to your account</p>
+            <p className="text-gray-500">Sign in to your account</p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email */}
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[#1a1a2e]">
+              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-gray-900">
                 Email
               </label>
               <input
@@ -58,13 +58,13 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-lg border border-[#e2e8f0] px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
             {/* Password */}
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[#1a1a2e]">
+              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-gray-900">
                 Password
               </label>
               <div className="relative">
@@ -75,12 +75,12 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-lg border border-[#e2e8f0] px-4 py-2.5 pr-10 text-sm outline-none transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full rounded-lg border border-gray-200 px-4 py-2.5 pr-10 text-sm outline-none transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a68] transition-colors hover:text-primary"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 transition-colors hover:text-primary"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -113,7 +113,7 @@ export default function LoginPage() {
           </form>
 
           {/* Footer */}
-          <p className="mt-6 text-center text-sm text-[#4a4a68]">
+          <p className="mt-6 text-center text-sm text-gray-500">
             Don&apos;t have an account?{' '}
             <Link href="/signup" className="font-medium text-primary transition-colors hover:text-primary-dark">
               Sign up

@@ -11,6 +11,7 @@ import {
   ShieldX,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import { getMe, getAdminUsers, getAdminInstances, getAdminStats } from '@/lib/api';
 import { clearToken } from '@/lib/auth';
 import type { User, AdminUser, AdminInstance, AdminStats } from '@/lib/api';
@@ -99,8 +100,8 @@ export default function AdminPage() {
         />
         <div className="flex flex-1 flex-col items-center justify-center gap-4 py-20">
           <ShieldX className="h-16 w-16 text-red-400" />
-          <h1 className="text-2xl font-bold text-[#1a1a2e]">Access Denied</h1>
-          <p className="text-[#4a4a68]">You do not have admin privileges.</p>
+          <h1 className="text-2xl font-bold text-gray-900">Access Denied</h1>
+          <p className="text-gray-500">You do not have admin privileges.</p>
         </div>
       </div>
     );
@@ -127,7 +128,7 @@ export default function AdminPage() {
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-        <h1 className="mb-8 text-3xl font-bold text-[#1a1a2e]">Admin Dashboard</h1>
+        <h1 className="mb-8 text-3xl font-bold text-gray-900">Admin Dashboard</h1>
 
         {/* ── Stats Cards ─────────────────────────────────────────────────── */}
         {stats && (
@@ -167,22 +168,22 @@ export default function AdminPage() {
 
         {/* ── Users Table ─────────────────────────────────────────────────── */}
         <section className="mb-8">
-          <h2 className="mb-4 text-xl font-semibold text-[#1a1a2e]">Users</h2>
-          <div className="overflow-x-auto rounded-lg border border-[#e2e8f0]">
+          <h2 className="mb-4 text-xl font-semibold text-gray-900">Users</h2>
+          <div className="overflow-x-auto overflow-y-auto max-h-96 rounded-lg border border-gray-200">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#e2e8f0] bg-gray-50">
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">ID</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Email</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Role</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Active Instance</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Created At</th>
+                <tr className="border-b border-gray-200 bg-gray-50">
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">ID</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Email</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Role</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Active Instance</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Created At</th>
                 </tr>
               </thead>
               <tbody>
                 {users.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-[#4a4a68]">
+                    <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
                       No users found
                     </td>
                   </tr>
@@ -190,7 +191,7 @@ export default function AdminPage() {
                   users.map((u, idx) => (
                     <tr
                       key={u.id}
-                      className={`border-b border-[#e2e8f0] transition-colors hover:bg-gray-50 ${
+                      className={`border-b border-gray-200 transition-colors hover:bg-gray-50 ${
                         idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
                       }`}
                     >
@@ -217,7 +218,7 @@ export default function AdminPage() {
                           {u.hasActiveInstance ? 'Yes' : 'No'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#4a4a68]">{fmtDate(u.createdAt)}</td>
+                      <td className="px-4 py-3 text-xs text-gray-500">{fmtDate(u.createdAt)}</td>
                     </tr>
                   ))
                 )}
@@ -228,26 +229,27 @@ export default function AdminPage() {
 
         {/* ── Instances Table ─────────────────────────────────────────────── */}
         <section>
-          <h2 className="mb-4 text-xl font-semibold text-[#1a1a2e]">Instances</h2>
-          <div className="overflow-x-auto rounded-lg border border-[#e2e8f0]">
+          <h2 className="mb-4 text-xl font-semibold text-gray-900">Instances</h2>
+          <div className="overflow-x-auto overflow-y-auto max-h-96 rounded-lg border border-gray-200">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#e2e8f0] bg-gray-50">
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">ID</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">User</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Container</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Port</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Status</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">CPU %</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Memory</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Created</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#4a4a68]">Destroyed</th>
+                <tr className="border-b border-gray-200 bg-gray-50">
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">ID</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">User</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Container</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Host</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Port</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Status</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">CPU %</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Memory</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Created</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-500">Destroyed</th>
                 </tr>
               </thead>
               <tbody>
                 {instances.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="px-4 py-8 text-center text-[#4a4a68]">
+                    <td colSpan={10} className="px-4 py-8 text-center text-gray-500">
                       No instances found
                     </td>
                   </tr>
@@ -255,7 +257,7 @@ export default function AdminPage() {
                   instances.map((inst, idx) => (
                     <tr
                       key={inst.id}
-                      className={`border-b border-[#e2e8f0] transition-colors hover:bg-gray-50 ${
+                      className={`border-b border-gray-200 transition-colors hover:bg-gray-50 ${
                         idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
                       }`}
                     >
@@ -265,6 +267,9 @@ export default function AdminPage() {
                         {inst.containerId.length > 12
                           ? inst.containerId.slice(0, 12) + '...'
                           : inst.containerId}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs">
+                        {inst.host || '—'}
                       </td>
                       <td className="px-4 py-3 font-mono">{inst.port}</td>
                       <td className="px-4 py-3">
@@ -280,8 +285,8 @@ export default function AdminPage() {
                       </td>
                       <td className="px-4 py-3">{inst.cpuPercent.toFixed(1)}%</td>
                       <td className="px-4 py-3">{fmtMemory(inst.memoryUsage)}</td>
-                      <td className="px-4 py-3 text-xs text-[#4a4a68]">{fmtDate(inst.createdAt)}</td>
-                      <td className="px-4 py-3 text-xs text-[#4a4a68]">
+                      <td className="px-4 py-3 text-xs text-gray-500">{fmtDate(inst.createdAt)}</td>
+                      <td className="px-4 py-3 text-xs text-gray-500">
                         {inst.destroyedAt ? fmtDate(inst.destroyedAt) : '—'}
                       </td>
                     </tr>
@@ -292,6 +297,7 @@ export default function AdminPage() {
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }
@@ -316,19 +322,19 @@ function StatCard({
   isText?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-[#e2e8f0] bg-white p-6 shadow-sm">
+    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-sm font-medium text-[#4a4a68]">{label}</span>
+        <span className="text-sm font-medium text-gray-500">{label}</span>
         <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${bg} ${color}`}>
           {icon}
         </div>
       </div>
       {isText ? (
-        <p className="text-2xl font-bold text-[#1a1a2e]">{value}</p>
+        <p className="text-2xl font-bold text-gray-900">{value}</p>
       ) : (
-        <p className="text-3xl font-bold text-[#1a1a2e]">{value as number}</p>
+        <p className="text-2xl font-bold text-gray-900">{value as number}</p>
       )}
-      {subtitle && <p className="mt-1 text-xs text-[#4a4a68]">{subtitle}</p>}
+      {subtitle && <p className="mt-1 text-xs text-gray-500">{subtitle}</p>}
     </div>
   );
 }

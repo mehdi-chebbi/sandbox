@@ -1,14 +1,13 @@
 import { Router, Request, Response } from 'express';
-import { eq, and, desc, max, sql } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { db } from '../db';
-import { instances, users } from '../db/schema';
-import { config } from '../config';
+import { instances } from '../db/schema';
 import { requireAuth, AuthenticatedRequest } from '../middleware/auth';
-import { dockerService } from '../services/docker';
+import { getOrchestrator } from '../services';
 
 const router = Router();
 
-// ── GET /pull-progress — SSE stream for Docker image pull ──
+// ── GET /pull-progress — SSE stream for image pull progress ──
 // NOTE: This route does NOT use the router-level requireAuth middleware
 // because SSE connections need different header handling. We check auth manually.
 
@@ -28,7 +27,8 @@ router.get('/pull-progress', (req: Request, res: Response): void => {
   res.flushHeaders();
 
   // Send current status immediately
-  const status = dockerService.getPullStatus();
+  const orchestrator = getOrchestrator();
+  const status = orchestrator.getPullStatus();
   res.write(`data: ${JSON.stringify(status)}\n\n`);
 
   // If already done/error, close after sending
@@ -43,15 +43,15 @@ router.get('/pull-progress', (req: Request, res: Response): void => {
       res.write(`data: ${JSON.stringify(update)}\n\n`);
     } catch {
       // Client probably disconnected
-      dockerService.removeListener('progress', onProgress);
+      orchestrator.removeListener('progress', onProgress);
     }
   };
 
-  dockerService.on('progress', onProgress);
+  orchestrator.on('progress', onProgress);
 
   // Clean up on client disconnect
   req.on('close', () => {
-    dockerService.removeListener('progress', onProgress);
+    orchestrator.removeListener('progress', onProgress);
   });
 });
 
@@ -80,22 +80,15 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // Find next available port
-    const portResult = await db.select({ maxPort: max(instances.port) })
-      .from(instances)
-      .where(eq(instances.status, 'running'));
-
-    const maxPort = portResult[0]?.maxPort;
-    const port = maxPort ? maxPort + 1 : config.vncBasePort;
-
-    // Create Docker container
-    const { containerId } = await dockerService.createInstance(userId, port);
+    // Create sandbox via Kubernetes orchestrator (LoadBalancer, port always 6901)
+    const result = await getOrchestrator().createInstance(userId);
 
     // Insert DB record
     const [newInstance] = await db.insert(instances).values({
       userId,
-      containerId,
-      port,
+      containerId: result.containerId,
+      host: result.host,
+      port: result.port,
       status: 'running',
     }).returning();
 
@@ -103,6 +96,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       instance: {
         id: newInstance.id,
         containerId: newInstance.containerId,
+        host: newInstance.host,
         port: newInstance.port,
         status: newInstance.status,
         createdAt: newInstance.createdAt,
@@ -111,7 +105,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
   } catch (error) {
     console.error('Create instance error:', error);
 
-    // Clean up any partial DB records if Docker failed
+    // Clean up any partial DB records if creation failed
     const authReq = req as AuthenticatedRequest;
     try {
       await db.delete(instances)
@@ -146,9 +140,9 @@ router.get('/mine', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // If DB says running, verify with Docker
+    // If DB says running, verify with orchestrator
     if (instance.status === 'running' && instance.containerId) {
-      const isRunning = await dockerService.isContainerRunning(instance.containerId);
+      const isRunning = await getOrchestrator().isContainerRunning(instance.containerId);
       if (!isRunning) {
         await db.update(instances)
           .set({ status: 'destroyed', destroyedAt: new Date() })
@@ -158,6 +152,7 @@ router.get('/mine', async (req: Request, res: Response): Promise<void> => {
           instance: {
             id: instance.id,
             containerId: instance.containerId,
+            host: instance.host,
             port: instance.port,
             status: 'destroyed',
             createdAt: instance.createdAt,
@@ -171,6 +166,7 @@ router.get('/mine', async (req: Request, res: Response): Promise<void> => {
       instance: {
         id: instance.id,
         containerId: instance.containerId,
+        host: instance.host,
         port: instance.port,
         status: instance.status,
         createdAt: instance.createdAt,
@@ -213,7 +209,7 @@ router.delete('/:id', async (req: Request, res: Response): Promise<void> => {
     }
 
     if (instance.containerId) {
-      await dockerService.destroyInstance(instance.containerId);
+      await getOrchestrator().destroyInstance(instance.containerId);
     }
 
     await db.update(instances)
